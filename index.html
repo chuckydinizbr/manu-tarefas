@@ -71,11 +71,19 @@ body{overflow:hidden}
 /* ADD */
 .add-section{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;margin-bottom:16px}
 .add-title{font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase;margin-bottom:10px}
+input#task-title{
+  width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:10px 12px;
+  font-family:'IBM Plex Sans',sans-serif;font-size:13px;font-weight:500;color:var(--text);
+  outline:none;transition:border-color .18s;display:block;margin-bottom:8px;
+}
+input#task-title:focus{border-color:var(--neon)}
+input#task-title::placeholder{color:var(--text-dim)}
 textarea#task-input{
   width:100%;background:var(--bg);border:1px solid var(--border);
   border-radius:8px;padding:10px 12px;
-  font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:var(--text);
-  resize:none;outline:none;min-height:40px;max-height:80px;
+  font-family:'IBM Plex Sans',sans-serif;font-size:12px;color:var(--text-mid);
+  resize:none;outline:none;min-height:36px;max-height:70px;
   transition:border-color .18s;display:block;margin-bottom:8px;
 }
 textarea#task-input:focus{border-color:var(--neon)}
@@ -123,7 +131,8 @@ select.sel:focus{border-color:var(--neon)}
 .dot.prog-dot{background:var(--blue);border-color:var(--blue)}
 .dot.pend-dot{background:transparent}
 .task-body{flex:1;min-width:0}
-.task-text{font-size:13px;color:var(--text);margin-bottom:7px;line-height:1.45;word-break:break-word}
+.task-text{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px;line-height:1.4;word-break:break-word}
+.task-desc{font-size:12px;color:var(--text-mid);margin-bottom:6px;line-height:1.45;word-break:break-word}
 .task-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .chip{font-size:10px;font-weight:500;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:3px;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
 .chip-client{background:rgba(255,255,255,.06);color:var(--text-mid);border:1px solid var(--border)}
@@ -254,7 +263,8 @@ pre#report-content{font-family:'IBM Plex Mono',monospace;font-size:11px;line-hei
     <!-- ADD -->
     <div class="add-section">
       <div class="add-title">Nova Tarefa</div>
-      <textarea id="task-input" placeholder="Descreva a tarefa…" rows="1"></textarea>
+      <input id="task-title" type="text" placeholder="Nome / Título da tarefa…" autocomplete="off">
+      <textarea id="task-input" placeholder="Breve descrição (opcional)…" rows="1"></textarea>
       <div class="add-bottom">
         <select class="sel" id="sel-cliente">
           <option value="">Cliente</option>
@@ -357,27 +367,31 @@ async function deleteTaskDB(id){await sbFetch('tasks?id=eq.'+id,{method:'DELETE'
 
 /* ADD */
 async function addTask(){
-  const inp=document.getElementById('task-input');
-  const text=inp.value.trim();
-  if(!text||saving)return;
+  const titleInp=document.getElementById('task-title');
+  const descInp=document.getElementById('task-input');
+  const title=titleInp.value.trim();
+  const desc=descInp.value.trim();
+  if(!title||saving)return;
   saving=true;document.getElementById('btn-add').disabled=true;syncUI('loading');
   try{
     const saved=await insertTask({
-      text,
+      text: title,
+      descricao: desc||null,
       cliente:document.getElementById('sel-cliente').value||null,
       prioridade:document.getElementById('sel-prioridade').value||'media',
       status:'pendente',
       created:new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'})
     });
     tasks.unshift(saved);
-    inp.value='';inp.style.height='auto';
+    titleInp.value='';descInp.value='';descInp.style.height='auto';
     document.getElementById('sel-cliente').value='';
     document.getElementById('sel-prioridade').value='';
     syncUI('ok');toast('Tarefa adicionada!','ok');
   }catch{syncUI('err');toast('Erro ao salvar','err')}
   saving=false;document.getElementById('btn-add').disabled=false;render();
 }
-document.getElementById('task-input').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,80)+'px'});
+document.getElementById('task-title').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('task-input').focus()}});
+document.getElementById('task-input').addEventListener('input',function(){this.style.height='auto';this.style.height=Math.min(this.scrollHeight,70)+'px'});
 document.getElementById('task-input').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();addTask()}});
 
 /* CYCLE */
@@ -435,6 +449,7 @@ function render(){
       <div class="dot-wrap"><div class="dot ${dc}" onclick="cycleStatus(${t.id})"></div></div>
       <div class="task-body">
         <div class="task-text">${esc(t.text)}</div>
+        ${t.descricao?`<div class="task-desc">${esc(t.descricao)}</div>`:''}
         <div class="task-meta">
           ${t.cliente?`<span class="chip chip-client">📁 ${esc(t.cliente)}</span>`:''}
           ${t.prioridade?`<span class="chip ${pc}">${t.prioridade.toUpperCase()}</span>`:''}

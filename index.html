@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
 <title>Manu · Task Manager</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -12,6 +12,8 @@
   --text:#e2e8f0;--text-mid:#8fa3bf;--text-dim:#4a5a70;--border:rgba(255,255,255,0.07);
   --red:#f06060;--amber:#f0a040;--blue:#4a9eff;
   --sidebar-w:220px;--header-h:52px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;font-size:14px;}
@@ -20,7 +22,7 @@ body{overflow:hidden}
 
 /* SIDEBAR */
 .sidebar{width:var(--sidebar-w);flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;z-index:50;transition:transform .28s cubic-bezier(.4,0,.2,1)}
-.sidebar-logo{padding:18px 16px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.sidebar-logo{padding-top:calc(18px + var(--safe-top));padding-bottom:14px;padding-left:16px;padding-right:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
 .logo-icon{width:30px;height:30px;border-radius:8px;background:var(--neon-dim);border:1px solid var(--neon-border);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
 .logo-name{font-size:13px;font-weight:600;color:var(--text)}
 .logo-ver{font-size:10px;color:var(--text-dim);font-family:'IBM Plex Mono',monospace}
@@ -38,9 +40,11 @@ body{overflow:hidden}
 
 /* TOPBAR */
 .topbar{
-  height:var(--header-h);flex-shrink:0;
+  height:calc(var(--header-h) + var(--safe-top));
+  padding-top:var(--safe-top);
+  flex-shrink:0;
   background:var(--bg2);border-bottom:1px solid var(--border);
-  display:flex;align-items:center;padding:0 16px;gap:10px;
+  display:flex;align-items:center;padding-left:16px;padding-right:16px;gap:10px;
   min-width:0;overflow:hidden;
 }
 .burger{background:none;border:none;color:var(--text-mid);font-size:18px;cursor:pointer;padding:4px;line-height:1;flex-shrink:0;display:none}
@@ -54,7 +58,7 @@ body{overflow:hidden}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 
 /* CONTENT */
-.content{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch}
+.content{flex:1;overflow-y:auto;padding:16px;padding-bottom:calc(16px + var(--safe-bottom));-webkit-overflow-scrolling:touch}
 
 /* KPI */
 .kpi-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}

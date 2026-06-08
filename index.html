@@ -132,7 +132,9 @@ select.sel:focus{border-color:var(--neon)}
 .dot.pend-dot{background:transparent}
 .task-body{flex:1;min-width:0}
 .task-text{font-size:13px;font-weight:500;color:var(--text);margin-bottom:4px;line-height:1.4;word-break:break-word}
-.task-desc{font-size:12px;color:var(--text-mid);margin-bottom:6px;line-height:1.45;word-break:break-word}
+.task-desc{font-size:12px;color:var(--text-mid);margin-bottom:6px;line-height:1.45;word-break:break-word;padding:6px 10px;background:var(--bg3);border-radius:6px;border-left:2px solid var(--neon-border)}
+.expand-btn{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:4px;background:var(--neon-dim);color:var(--neon);font-size:13px;font-weight:700;cursor:pointer;line-height:1;margin-left:6px;border:1px solid var(--neon-border);transition:background .15s;vertical-align:middle;flex-shrink:0}
+.expand-btn:hover{background:var(--neon);color:#0a1628}
 .task-meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .chip{font-size:10px;font-weight:500;padding:3px 8px;border-radius:4px;display:inline-flex;align-items:center;gap:3px;font-family:'IBM Plex Mono',monospace;white-space:nowrap}
 .chip-client{background:rgba(255,255,255,.06);color:var(--text-mid);border:1px solid var(--border)}
@@ -445,20 +447,21 @@ function render(){
     const dc=t.status==='concluído'?'done-dot':t.status==='em-andamento'?'prog-dot':'pend-dot';
     const sc=t.status==='concluído'?'chip-done':t.status==='em-andamento'?'chip-prog':'chip-pend';
     const pc=t.prioridade==='alta'?'chip-alta':t.prioridade==='baixa'?'chip-baixa':'chip-media';
-    return `<div class="task-row ${t.status==='concluído'?'done':''}">
-      <div class="dot-wrap"><div class="dot ${dc}" onclick="cycleStatus(${t.id})"></div></div>
-      <div class="task-body">
-        <div class="task-text">${esc(t.text)}</div>
-        ${t.descricao?`<div class="task-desc">${esc(t.descricao)}</div>`:''}
-        <div class="task-meta">
-          ${t.cliente?`<span class="chip chip-client">📁 ${esc(t.cliente)}</span>`:''}
-          ${t.prioridade?`<span class="chip ${pc}">${t.prioridade.toUpperCase()}</span>`:''}
-          <span class="chip ${sc}" onclick="cycleStatus(${t.id})">${SL[t.status]}</span>
-          <span class="task-date">${t.created||''}</span>
-        </div>
-      </div>
-      <button class="btn-sm btn-del" onclick="deleteTask(${t.id})">✕</button>
-    </div>`;
+    const hasDesc=t.descricao&&t.descricao.trim();
+    return '<div class="task-row '+(t.status==='concluído'?'done':'')+'">'+
+      '<div class="dot-wrap"><div class="dot '+dc+'" onclick="cycleStatus('+t.id+')"></div></div>'+
+      '<div class="task-body">'+
+        '<div class="task-text">'+esc(t.text)+(hasDesc?' <span class="expand-btn" onclick="toggleDesc('+t.id+',event)" title="Ver descrição">+</span>':'')+'</div>'+
+        (hasDesc?'<div class="task-desc" id="desc-'+t.id+'" style="display:none">'+esc(t.descricao)+'</div>':'')+
+        '<div class="task-meta">'+
+          (t.cliente?'<span class="chip chip-client">📁 '+esc(t.cliente)+'</span>':'')+
+          (t.prioridade?'<span class="chip '+pc+'">'+t.prioridade.toUpperCase()+'</span>':'')+
+          '<span class="chip '+sc+'" onclick="cycleStatus('+t.id+')">'+SL[t.status]+'</span>'+
+          '<span class="task-date">'+(t.created||'')+'</span>'+
+        '</div>'+
+      '</div>'+
+      '<button class="btn-sm btn-del" onclick="deleteTask('+t.id+')">✕</button>'+
+    '</div>';
   }).join('');
 }
 
@@ -504,6 +507,19 @@ function copyReport(){
   navigator.clipboard.writeText(document.getElementById('report-content').textContent).then(()=>{
     const b=event.target;b.textContent='✓ Copiado!';setTimeout(()=>b.textContent='Copiar Relatório',2000);
   });
+}
+
+/* TOGGLE DESC */
+function toggleDesc(id, e){
+  e.stopPropagation();
+  const el=document.getElementById('desc-'+id);
+  if(!el)return;
+  const btn=e.target;
+  if(el.style.display==='none'){
+    el.style.display='block';btn.textContent='−';
+  }else{
+    el.style.display='none';btn.textContent='+';
+  }
 }
 
 loadTasks();
